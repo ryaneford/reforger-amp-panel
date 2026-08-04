@@ -17,6 +17,17 @@ SSH, no root daemon, and no filesystem access to the machine AMP runs on
 anywhere in this codebase. That means this app can run anywhere with HTTPS
 access to your AMP panel -- it doesn't need to be installed next to AMP.
 
+## Screenshots
+
+| | |
+|---|---|
+| ![Status page](docs/screenshots/status.jpg) | ![Map vote](docs/screenshots/vote.jpg) |
+| ![Config page](docs/screenshots/config.jpg) | ![Admin login](docs/screenshots/admin-login.jpg) |
+
+![Admin panel](docs/screenshots/admin-panel.jpg)
+
+*(Shown with placeholder demo data, not a real deployment.)*
+
 ## Features
 
 - **Public status page** -- live player count, current map, uptime, recent
@@ -94,10 +105,13 @@ access to your AMP panel -- it doesn't need to be installed next to AMP.
 - AMP session IDs are cached in the signed Flask cookie session. Works fine
   for a handful of instances; a deployment with many instances per admin
   should move this server-side.
-- Only tested against AMP's superuser account so far -- per-user instance
-  permission enforcement on `SetConfig`/`StopInstance` (i.e. a non-admin AMP
-  account correctly getting refused) hasn't been verified yet. Test this
-  with a real limited-permission AMP account before relying on it.
+- Permission enforcement has been verified with one real limited-permission
+  AMP account (no instance access granted -- correctly denied at instance
+  login, and the admin API routes independently return 403 even when called
+  directly, not just hidden in the UI). Not yet tested with an account that
+  has *partial* access (e.g. permitted on one instance but not another) --
+  worth confirming that case behaves the same way before relying on it for
+  a multi-instance deployment with mixed per-admin permissions.
 
 ## License
 
