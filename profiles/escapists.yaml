@@ -1,0 +1,36 @@
+# Reference rotation profile for Escapists-style Reforger game modes that use
+# missionHeader's m_sPlayerFaction / m_sOccupyingFaction fields.
+#
+# This is a real-world compatibility table, carried over as a working
+# example -- it encodes which player/occupying faction pairs the Escapists
+# mod's own in-game setup menu actually offers (not every combination the
+# engine allows is one the mod intends; a few produce same-side-presenting
+# rounds even though the engine permits them). If you run a different
+# mod/game-mode with its own faction set, copy this file, rename it, and
+# replace `compatibility` with your own known-good pairs -- the app never
+# hardcodes faction names, it just reads whatever profile a server points at.
+#
+# node: the AMP GenericModule config node this profile rotates.
+# fields: which keys inside that node's value are being set.
+# compatibility: occupying-faction -> list of player factions that are
+#   valid/sensible when that faction is occupying. Rotation always picks
+#   an occupying faction first, then samples a player faction from its list.
+
+node: "Meta.GenericModule.missionHeader"
+
+fields:
+  player: "m_sPlayerFaction"
+  occupying: "m_sOccupyingFaction"
+
+compatibility:
+  US:       ["EDF", "RHS_AFRF", "USSR"]
+  UK:       ["EDF", "RHS_AFRF", "USSR"]
+  EDF:      ["US", "UK", "RHS_USAF", "RHS_AFRF", "USSR"]
+  RHS_USAF: ["EDF", "RHS_AFRF", "USSR"]
+  RHS_AFRF: ["US", "UK", "EDF", "RHS_USAF"]
+  # RHS_USAF deliberately left out of NATO's list below: the engine allows
+  # the pairing, but both read as US-aligned content in practice, producing
+  # a same-side round -- caught by actual play, not inferrable from the menu.
+  NATO:     ["EDF", "RHS_AFRF", "USSR"]
+  USSR:     ["US", "UK", "EDF"]
+  USSR_NI:  ["US", "UK", "EDF", "RHS_USAF", "RHS_AFRF"]

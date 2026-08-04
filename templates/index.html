@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% set active_nav = "servers" %}
+{% block content %}
+<div class="eyebrow">Live Status</div>
+<h1 class="page-title">Servers</h1>
+
+<div class="card-row">
+  {% for s in servers %}
+  <div class="card">
+    <span class="badge">{{ s.label }}</span>
+    <strong>{{ s.name }}</strong>
+    <p class="{{ 'status-ok' if s.running else 'status-off' }}">
+      {{ "Online" if s.running else "Offline" }}
+      {% if s.running %} &middot; {{ s.players }}/{{ s.max_players }} players{% endif %}
+    </p>
+    {% if s.running and s.map_name %}<p class="muted">Map: {{ s.map_name }}</p>{% endif %}
+    {% if s.uptime %}<p class="muted">Uptime: {{ s.uptime }}</p>{% endif %}
+    {% if s.user_list %}
+      <p class="field-label">Players</p>
+      <p class="muted">{{ s.user_list | join(", ") }}</p>
+    {% endif %}
+    {% if s.connect_ip and s.connect_port %}
+      <p class="muted">Connect: {{ s.connect_ip }}:{{ s.connect_port }}</p>
+    {% endif %}
+  </div>
+  {% else %}
+  <p class="muted">No servers configured yet -- see data/servers.yaml.</p>
+  {% endfor %}
+</div>
+{% endblock %}

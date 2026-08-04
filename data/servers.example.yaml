@@ -1,0 +1,45 @@
+# Copy to data/servers.yaml and fill in for your own community.
+# Nothing in this file is tied to any one deployment -- every value here is
+# something you configure for your own AMP install and your own Reforger
+# servers.
+
+site_name: "Example Reforger Community"
+
+# Your AMP panel's base URL. The app never needs SSH/filesystem/root access to
+# this box -- everything goes through AMP's own HTTPS API. Can be a LAN
+# address (http://127.0.0.1:8080) or a public one if you reverse-proxy AMP
+# (e.g. https://amp.YOURDOMAIN.COM).
+amp_url: "http://127.0.0.1:8080"
+
+# Optional dedicated AMP user for the public status/vote pages (read-only
+# permissions are enough -- it never needs to change anything). If omitted,
+# the public pages just won't poll live status until an admin has logged in
+# at least once. Create this account in AMP with read-only permissions on
+# the instances you want to expose publicly.
+status_bot:
+  username: ""
+  password: ""
+
+# Every AMP instance you want this panel to manage. instance_id must be the
+# AMP "InstanceName" (e.g. "eascape0101") -- NOT the InstanceID GUID AMP
+# also shows. Find it via ADSModule.GetInstances or the instance's own AMP
+# URL/settings page.
+servers:
+  - instance_id: "MyReforgerInstance01"
+    server_key: "s1"          # short key used in URLs/forms, must be unique
+    name: "My Reforger Server #1"
+    label: "NORMAL"
+    a2s_host: "SUBDOMAIN.YOURDOMAIN.COM"  # host to send Steam queries to -- usually your public IP/DNS
+    a2s_port: 17777           # Steam query port, for live player count/map
+    connect_ip: "SUBDOMAIN.YOURDOMAIN.COM"  # public IP or DNS name players connect to
+    connect_port: 2001
+    max_players: 10
+    # Optional: which rotation profile (see profiles/*.yaml) this server
+    # uses for the "Rotate Factions"-style admin button. Omit if you don't
+    # want that feature for this server.
+    rotation_profile: "escapists"
+
+# Path to the map/terrain catalog this deployment votes on and pushes from.
+# id/name/missionConf/modId/modName/eligible -- start from
+# data/map_catalog.example.json.
+map_catalog_path: "data/map_catalog.json"

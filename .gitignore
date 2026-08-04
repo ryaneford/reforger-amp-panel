@@ -1,0 +1,9 @@
+__pycache__/
+*.pyc
+.env
+data/servers.yaml
+data/map_catalog.json
+data/votes.db
+data/votes.db-*
+data/*.bak-*
+.venv/

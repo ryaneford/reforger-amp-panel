@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% set active_nav = "admin" %}
+{% block content %}
+<div class="eyebrow">Server Operations</div>
+<h1 class="page-title">Admin Login</h1>
+<p class="subtitle">Log in with your own AMP username and password. This app never stores your
+  password -- it's only used to establish an AMP session, exactly like logging into the AMP panel
+  itself. What you're allowed to do here is whatever your AMP account is permitted to do.</p>
+
+<div class="card" style="max-width:360px; margin:0 auto;">
+  {% if error %}<p class="error-text">{{ error }}</p>{% endif %}
+  <form method="post">
+    <div class="field-label">AMP Username</div>
+    <input type="text" name="username" autocomplete="username" required>
+    <div class="field-label">AMP Password</div>
+    <input type="password" name="password" autocomplete="current-password" required>
+    <button type="submit">Log In</button>
+  </form>
+</div>
+{% endblock %}

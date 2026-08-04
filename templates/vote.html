@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% set active_nav = "vote" %}
+{% block content %}
+<div class="eyebrow">Community Vote</div>
+<h1 class="page-title">Map Vote</h1>
+<p class="subtitle">Vote for the next map. The current leader gets pushed when the cycle resolves.</p>
+
+{% for key, v in votes.items() %}
+<section class="block" data-server="{{ key }}">
+  <h2 class="block-title"><span class="badge">{{ v.label }}</span> {{ key.upper() }}</h2>
+  {% if v.current_map %}<p class="block-desc">Currently playing: {{ v.current_map.name }}</p>{% endif %}
+  <div class="card">
+    {% for c in v.candidates %}
+      <div style="display:flex; justify-content:space-between; align-items:center; padding:6px 0; border-bottom:1px solid var(--panel-border);">
+        <span>{{ c.name }} <span class="muted">({{ c.votes }} vote{{ "" if c.votes == 1 else "s" }})</span></span>
+        <button class="vote-btn {{ 'secondary' if v.voted_for == c.id else '' }}"
+                data-server="{{ key }}" data-map="{{ c.id }}">
+          {{ "Voted" if v.voted_for == c.id else "Vote" }}
+        </button>
+      </div>
+    {% else %}
+      <p class="muted">No eligible candidates right now.</p>
+    {% endfor %}
+  </div>
+</section>
+{% endfor %}
+
+<script>
+document.querySelectorAll(".vote-btn").forEach(btn => {
+  btn.addEventListener("click", async () => {
+    const server = btn.dataset.server, map_id = btn.dataset.map;
+    const res = await fetch("/api/map-vote", {
+      method: "POST", headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({server, map_id}),
+    });
+    if (res.ok) location.reload();
+    else { const d = await res.json(); alert(d.error || "Vote failed"); }
+  });
+});
+</script>
+{% endblock %}

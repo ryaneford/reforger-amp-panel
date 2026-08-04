@@ -1,0 +1,21 @@
+{
+  "_comment": "Copy to data/map_catalog.json. Get real missionConf/modId values from your own AMP instance's 'Custom Mission/Scenario Name' and 'Load Mods' fields (Workbench or the AMP GenericModule config page) -- the placeholders below will not work as-is. Built-in vanilla maps have no modId; custom/workshop terrain does.",
+  "maps": [
+    {
+      "id": "example-vanilla-map",
+      "name": "Replace Me - Vanilla Map",
+      "missionConf": "{REPLACE_WITH_REAL_GUID}Missions/ReplaceMe.conf",
+      "modId": null,
+      "modName": null,
+      "eligible": true
+    },
+    {
+      "id": "example-workshop-map",
+      "name": "Replace Me - Workshop Terrain",
+      "missionConf": "{REPLACE_WITH_REAL_GUID}Missions/ReplaceMe.conf",
+      "modId": "0000000000000000",
+      "modName": "Replace Me Workshop Mod",
+      "eligible": true
+    }
+  ]
+}

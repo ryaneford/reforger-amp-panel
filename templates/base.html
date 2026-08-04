@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{{ site_name }}{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="topnav">
+    <a class="brand" href="/">{{ site_name }}</a>
+    <nav>
+      <a href="/" class="{{ 'active' if active_nav == 'servers' else '' }}">Servers</a>
+      <a href="/vote" class="{{ 'active' if active_nav == 'vote' else '' }}">Vote</a>
+      <a href="/config" class="{{ 'active' if active_nav == 'config' else '' }}">Config</a>
+      <a href="/admin/" class="{{ 'active' if active_nav == 'admin' else '' }}">Admin</a>
+    </nav>
+  </header>
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

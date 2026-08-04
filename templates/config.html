@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% set active_nav = "config" %}
+{% block content %}
+<div class="eyebrow">Server Info</div>
+<h1 class="page-title">Config</h1>
+
+<div class="card-row">
+  {% for s in servers %}
+  <div class="card">
+    <span class="badge">{{ s.label }}</span>
+    <strong>{{ s.name }}</strong>
+    <p class="muted">Connect: {{ s.connect_ip }}:{{ s.connect_port }}</p>
+  </div>
+  {% endfor %}
+</div>
+
+<section class="block">
+  <h2 class="block-title">Map Pool</h2>
+  <p class="block-desc">Every map currently eligible for voting/pushing.</p>
+  <div class="card">
+    <table>
+      <tr><th>Name</th><th>Type</th></tr>
+      {% for m in catalog %}
+      <tr>
+        <td>{{ m.name }}</td>
+        <td class="muted">{{ "Workshop" if m.modId else "Vanilla" }}</td>
+      </tr>
+      {% endfor %}
+    </table>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,11 @@
+services:
+  reforger-amp-panel:
+    image: localhost/reforger-amp-panel:latest
+    build: .
+    restart: unless-stopped
+    env_file:
+      - .env
+    volumes:
+      - ./data:/app/data
+    ports:
+      - "3000:3000"

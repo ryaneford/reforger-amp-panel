@@ -1,0 +1,155 @@
+{% extends "base.html" %}
+{% set active_nav = "admin" %}
+{% block content %}
+<div class="eyebrow">Server Operations</div>
+<h1 class="page-title">Admin Panel</h1>
+<p class="subtitle">Logged in as {{ user }}. Actions take effect immediately via your own AMP
+  session and will stop/restart the affected server. Each operation typically takes 15-60 seconds.
+  &middot; <a href="/admin/logout">Log out</a></p>
+
+<section class="block">
+  <h2 class="block-title">Push Map</h2>
+  <p class="block-desc">Override the vote -- swap a server's active map right now. Resets that server's vote cycle.</p>
+  <div class="card-row">
+    {% for s in server_info %}
+    <div class="card" data-server="{{ s.server_key }}">
+      <span class="badge">{{ s.label }}</span> <strong>{{ s.server_key.upper() }}</strong>
+      <p class="field-label" style="margin-top:12px;">Current map</p>
+      <p>{{ s.current_map_name }}</p>
+      {% if s.has_access %}
+      <select class="map-select">
+        <option value="">— select a map —</option>
+        {% for m in eligible_maps %}
+          <option value="{{ m.id }}">{{ m.name }}{{ " (current)" if m.id == s.current_map_id else "" }}</option>
+        {% endfor %}
+      </select>
+      <button class="push-btn" data-server="{{ s.server_key }}">Push Map</button>
+      {% else %}
+      <p class="muted">Your AMP account has no access to this instance.</p>
+      {% endif %}
+    </div>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="block">
+  <h2 class="block-title">Rotate Factions</h2>
+  <p class="block-desc">Pick a new random compatible faction pair. The server will stop and restart to apply it.</p>
+  <div class="card-row">
+    {% for s in server_info if s.rotation_profile %}
+    <div class="card">
+      <button class="rotate-btn {{ '' if s.has_access else 'secondary' }}" data-server="{{ s.server_key }}" {{ 'disabled' if not s.has_access else '' }}>
+        Rotate {{ s.server_key.upper() }}
+      </button>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="block">
+  <h2 class="block-title">Add Terrain</h2>
+  <p class="block-desc">Add a new map to the vote pool and Push Map dropdown. Workshop Mod ID is the
+    hex ID from the Reforger Workshop. Scenario Path comes from Workbench or the AMP mission field.</p>
+  <div class="card">
+    <div class="field-label">Workshop Mod ID</div>
+    <input type="text" id="mod_id" placeholder="e.g. 694648AE39A47D1D">
+    <div class="field-label">Mod Name</div>
+    <input type="text" id="mod_name" placeholder="Workshop mod display name">
+    <div class="field-label">Scenario Path</div>
+    <input type="text" id="scenario" placeholder="{GUID}Missions/MapName.conf">
+    <div class="field-label">Display Name</div>
+    <input type="text" id="name" placeholder="Shown in the vote/push list">
+    <button id="add-terrain-btn">Add To Rotation</button>
+  </div>
+</section>
+
+<section class="block">
+  <h2 class="block-title">Remove Terrain</h2>
+  <p class="block-desc">Remove a custom map from the vote pool. Maps currently active on a server are protected.</p>
+  <div class="card">
+    {% for m in custom_maps %}
+    <div style="display:flex; justify-content:space-between; align-items:center; padding:6px 0; border-bottom:1px solid var(--panel-border);">
+      <span>{{ m.name }} <span class="muted">{{ m.modId }}</span></span>
+      <button class="danger remove-btn" data-map="{{ m.id }}" {{ 'disabled' if m.id in active_map_ids else '' }}>Remove</button>
+    </div>
+    {% else %}
+    <p class="muted">No custom terrain added yet.</p>
+    {% endfor %}
+  </div>
+</section>
+
+<script>
+async function pollJob(jobId, statusEl) {
+  for (let i = 0; i < 90; i++) {
+    await new Promise(r => setTimeout(r, 2000));
+    const res = await fetch(`/admin/api/job/${jobId}`);
+    const job = await res.json();
+    if (job.status === "done") { statusEl.textContent = job.output; return true; }
+    if (job.status === "error") { statusEl.textContent = "Error: " + job.error; return false; }
+  }
+  statusEl.textContent = "Timed out waiting for job.";
+  return false;
+}
+
+document.querySelectorAll(".push-btn").forEach(btn => {
+  btn.addEventListener("click", async () => {
+    const card = btn.closest(".card");
+    const server = btn.dataset.server;
+    const map_id = card.querySelector(".map-select").value;
+    if (!map_id) return alert("Select a map first");
+    btn.disabled = true; btn.textContent = "Pushing...";
+    const res = await fetch("/admin/api/map-push", {
+      method: "POST", headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({server, map_id}),
+    });
+    const d = await res.json();
+    if (!res.ok) { alert(d.error || "Push failed"); btn.disabled = false; btn.textContent = "Push Map"; return; }
+    await pollJob(d.job_id, btn);
+    setTimeout(() => location.reload(), 1000);
+  });
+});
+
+document.querySelectorAll(".rotate-btn").forEach(btn => {
+  btn.addEventListener("click", async () => {
+    const server = btn.dataset.server;
+    btn.disabled = true; const original = btn.textContent; btn.textContent = "Rotating...";
+    const res = await fetch("/admin/api/rotate", {
+      method: "POST", headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({server}),
+    });
+    const d = await res.json();
+    if (!res.ok) { alert(d.error || "Rotate failed"); btn.disabled = false; btn.textContent = original; return; }
+    await pollJob(d.job_id, btn);
+    setTimeout(() => location.reload(), 1000);
+  });
+});
+
+document.getElementById("add-terrain-btn").addEventListener("click", async () => {
+  const body = {
+    mod_id: document.getElementById("mod_id").value,
+    mod_name: document.getElementById("mod_name").value,
+    scenario: document.getElementById("scenario").value,
+    name: document.getElementById("name").value,
+  };
+  const res = await fetch("/admin/api/add-terrain", {
+    method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body),
+  });
+  const d = await res.json();
+  if (!res.ok) return alert(d.error || "Failed to add terrain");
+  location.reload();
+});
+
+document.querySelectorAll(".remove-btn").forEach(btn => {
+  btn.addEventListener("click", async () => {
+    if (!confirm("Remove this map from the catalog?")) return;
+    const res = await fetch("/admin/api/remove-terrain", {
+      method: "POST", headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({map_id: btn.dataset.map}),
+    });
+    const d = await res.json();
+    if (!res.ok) return alert(d.error || "Failed to remove terrain");
+    location.reload();
+  });
+});
+</script>
+{% endblock %}
