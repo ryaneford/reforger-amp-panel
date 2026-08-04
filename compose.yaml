@@ -1,11 +1,31 @@
 services:
   reforger-amp-panel:
-    image: localhost/reforger-amp-panel:latest
-    build: .
+    image: docker.io/ryaneford/reforger-amp-panel:latest
     restart: unless-stopped
-    env_file:
-      - .env
-    volumes:
-      - ./data:/app/data
     ports:
       - "3000:3000"
+    volumes:
+      # data/servers.yaml, data/map_catalog.json, and the votes.db this app
+      # creates all live here -- must be a real bind mount so they survive
+      # container recreates/updates.
+      - ./data:/app/data
+    environment:
+      # Required. Flask session signing key. Generate one with:
+      #   python3 -c "import secrets; print(secrets.token_hex(32))"
+      # Reading this from .env (see .env.example) -- compose fails loudly
+      # below if it's not set, rather than silently running insecurely.
+      SECRET_KEY: ${SECRET_KEY:?set SECRET_KEY in .env -- see .env.example}
+
+      # Required. Any random string; salts the IP hash used to dedupe map
+      # votes. Doesn't need to be memorable, just set once and leave it.
+      VOTE_SALT: ${VOTE_SALT:?set VOTE_SALT in .env -- see .env.example}
+
+      # Optional. Path (inside the container) to your servers.yaml, relative
+      # to the working directory. Only change this if you renamed the file.
+      SERVERS_CONFIG: ${SERVERS_CONFIG:-data/servers.yaml}
+
+      # Optional. Where the app reads/writes data/ (servers.yaml, map
+      # catalog, votes.db). Already baked into the image as /app/data to
+      # match the volume mount above -- only override if you also change
+      # the mount path.
+      DATA_DIR: /app/data

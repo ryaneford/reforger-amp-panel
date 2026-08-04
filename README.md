@@ -83,11 +83,20 @@ access to your AMP panel -- it doesn't need to be installed next to AMP.
    `servers.yaml`. Rotation is entirely optional -- omit `rotation_profile`
    on a server to hide that button for it.
 
-4. **Run it:**
+4. **Run it** with the published image ([`ryaneford/reforger-amp-panel`](https://hub.docker.com/r/ryaneford/reforger-amp-panel) on Docker Hub) --
+   `compose.yaml` is already wired to pull it and will refuse to start if
+   `SECRET_KEY`/`VOTE_SALT` aren't set in `.env`:
    ```bash
-   docker compose up -d --build
+   docker compose up -d
    ```
-   or locally:
+   To build your own image from source instead (e.g. if you modified
+   `profiles/` and want that baked in rather than using the shipped
+   reference Escapists profile):
+   ```bash
+   docker build -t reforger-amp-panel:local .
+   # then point compose.yaml's `image:` at reforger-amp-panel:local
+   ```
+   or run it without Docker at all:
    ```bash
    python3 -m venv .venv && source .venv/bin/activate
    pip install -r requirements.txt
